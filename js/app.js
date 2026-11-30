@@ -1,0 +1,91 @@
+const state = {
+  stepIndex: 0
+};
+
+const screenRoot = document.getElementById("screenRoot");
+const progressBar = document.getElementById("progressBar");
+const stepCounter = document.getElementById("stepCounter");
+const backBtn = document.getElementById("backBtn");
+
+function renderHeader(screen) {
+  const total = FUNNEL_CONFIG.screens.length;
+  stepCounter.textContent = `${screen.id} / ${total}`;
+  progressBar.style.width = `${(screen.id / total) * 100}%`;
+  backBtn.disabled = state.stepIndex === 0;
+}
+ 
+function renderExpertBlock(screen) {
+  return `
+    <div class="expert-header">
+      <img
+        class="expert-photo"
+        src="${screen.photo}"
+        alt="Эксперт-дефектолог"
+        onerror="this.style.display='none'"
+      />
+      <div class="quote-bubble">${screen.quote}</div>
+    </div>
+  `;
+}
+
+function renderScreen() {
+  const screen = FUNNEL_CONFIG.screens[state.stepIndex];
+  renderHeader(screen);
+
+  if (screen.type === "preview") {
+    const videosHtml = FUNNEL_CONFIG.demoVideos
+      .map(
+        (v) => `
+        <div>
+          <p class="subcopy" style="color: var(--text); margin-bottom: 6px;">${v.title}</p>
+          <iframe class="demo-video-frame" src="${v.url}" allowfullscreen loading="lazy"></iframe>
+        </div>
+      `
+      )
+      .join("");
+
+    screenRoot.innerHTML = `
+      ${renderExpertBlock(screen)}
+      <h1 class="question-title">${screen.question}</h1>
+      <p class="subcopy">${screen.description}</p>
+      <div id="demoContainer" class="demo-box">
+        ${videosHtml}
+      </div>
+      <button type="button" id="goToPaywallBtn" class="primary-btn">${screen.nextToPayText}</button>
+    `;
+
+    document.getElementById("goToPaywallBtn").addEventListener("click", () => {
+      state.stepIndex += 1;
+      renderScreen();
+    });
+    return;
+  }
+
+  if (screen.type === "paywall") {
+    const equivalentsHtml = (screen.priceEquivalents || [])
+      .map((line) => `<div>${line}</div>`)
+      .join("");
+
+    screenRoot.innerHTML = `
+      ${renderExpertBlock(screen)}
+      <h1 class="question-title">${screen.question}</h1>
+      <p class="subcopy">${screen.description}</p>
+      <div class="price-box">
+        <div class="subcopy">Стоимость полного доступа</div>
+        <div class="price-tag">${screen.priceLabel}</div>
+        ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
+        <p class="subcopy">${screen.priceNote}</p>
+      </div>
+      <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
+    `;
+  }
+}
+
+backBtn.addEventListener("click", () => {
+  if (state.stepIndex > 0) {
+    state.stepIndex -= 1;
+    renderScreen();
+  }
+});
+
+renderScreen();
