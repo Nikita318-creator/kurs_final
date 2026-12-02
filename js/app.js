@@ -66,15 +66,31 @@ function renderScreen() {
       .map((line) => `<div>${line}</div>`)
       .join("");
 
+    const notesList = Array.isArray(screen.priceNotes)
+      ? screen.priceNotes
+      : screen.priceNote
+        ? [screen.priceNote]
+        : [];
+
+    const notesHtml = notesList
+      .map((note) => `<p class="subcopy price-note-item">${note}</p>`)
+      .join("");
+
     screenRoot.innerHTML = `
       ${renderExpertBlock(screen)}
       <h1 class="question-title">${screen.question}</h1>
       <p class="subcopy">${screen.description}</p>
       <div class="price-box">
-        <div class="subcopy">Стоимость полного доступа</div>
-        <div class="price-tag">${screen.priceLabel}</div>
+        <div class="price-top-row">
+          <span class="subcopy">${screen.priceHeader || "Стоимость полного доступа"}</span>
+          ${screen.promoBadge ? `<span class="promo-pill">${screen.promoBadge}</span>` : ""}
+        </div>
+        <div class="price-anchor-row">
+          <span class="price-tag new-price-tag">${screen.priceLabel}</span>
+          ${screen.oldPriceLabel ? `<span class="old-price-anchor">${screen.oldPriceLabel}</span>` : ""}
+        </div>
         ${equivalentsHtml ? `<div class="price-equivalents">${equivalentsHtml}</div>` : ""}
-        <p class="subcopy">${screen.priceNote}</p>
+        ${notesHtml}
       </div>
       <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
     `;
