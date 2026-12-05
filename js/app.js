@@ -1,5 +1,9 @@
+const sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
 const state = {
-  stepIndex: 0
+  stepIndex: 0,
+  previewToPaywallSent: false,
+  checkoutClickedSent: false
 };
 
 const screenRoot = document.getElementById("screenRoot");
@@ -13,7 +17,7 @@ function renderHeader(screen) {
   progressBar.style.width = `${(screen.id / total) * 100}%`;
   backBtn.disabled = state.stepIndex === 0;
 }
- 
+
 function renderExpertBlock(screen) {
   return `
     <div class="expert-header">
@@ -55,6 +59,10 @@ function renderScreen() {
     `;
 
     document.getElementById("goToPaywallBtn").addEventListener("click", () => {
+      if (!state.previewToPaywallSent) {
+        state.previewToPaywallSent = true;
+        sendPreviewToPaywallToTelegram(sessionId).catch((err) => console.error(err));
+      }
       state.stepIndex += 1;
       renderScreen();
     });
@@ -94,6 +102,15 @@ function renderScreen() {
       </div>
       <a class="pay-btn" href="${FUNNEL_CONFIG.paywallUrl}" target="_blank" rel="noopener noreferrer">${screen.payButtonText}</a>
     `;
+
+    const payBtn = screenRoot.querySelector(".pay-btn");
+    if (payBtn) {
+      payBtn.addEventListener("click", () => {
+        if (state.checkoutClickedSent) return;
+        state.checkoutClickedSent = true;
+        sendCheckoutClickToTelegram(sessionId).catch((err) => console.error(err));
+      });
+    }
   }
 }
 
@@ -104,4 +121,5 @@ backBtn.addEventListener("click", () => {
   }
 });
 
+sendLandingOpenToTelegram(sessionId).catch((err) => console.error(err));
 renderScreen();
