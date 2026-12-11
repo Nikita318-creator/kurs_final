@@ -12,6 +12,12 @@ const progressBar = document.getElementById("progressBar");
 const stepCounter = document.getElementById("stepCounter");
 const backBtn = document.getElementById("backBtn");
 
+function scrollToTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
 function renderHeader(screen) {
   const total = FUNNEL_CONFIG.screens.length;
   stepCounter.textContent = `${screen.id} / ${total}`;
@@ -162,7 +168,10 @@ function bindReviewsCarousel() {
 
 function renderScreen() {
   const screen = FUNNEL_CONFIG.screens[state.stepIndex];
+  if (!screen) return;
+
   renderHeader(screen);
+  scrollToTop();
 
   if (screen.type === "preview") {
     const videosHtml = FUNNEL_CONFIG.demoVideos
